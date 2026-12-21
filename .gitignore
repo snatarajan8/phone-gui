@@ -1,0 +1,14 @@
+# Build toolchain bootstrapped by android/build.sh (large, reproducible)
+android/.toolchain/
+
+# Build outputs
+android/build/
+*.apk
+
+# Signing key — personal, generated once, must be kept for update installs
+android/keystore/
+
+*.bak
+*.bak-*
+*.tmp
+__pycache__/

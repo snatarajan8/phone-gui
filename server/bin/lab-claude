@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# PhoneGUI: attach to (or create) the PhoneGUI Claude Code session on this machine.
+#
+# Model wiring (Anthropic-compatible Ollama endpoint) comes from
+# ~/.config/phonegui/agent.env, sourced *inside the tmux pane command* so the
+# session is deterministic regardless of how the tmux server was started or
+# which rc files run over ssh (ADR-0005).
+set -euo pipefail
+
+ENV_FILE="${PHONEGUI_ENV_FILE:-$HOME/.config/phonegui/agent.env}"
+SESSION="${PHONEGUI_CLAUDE_SESSION:-phonegui-claude}"
+
+exec tmux new -As "$SESSION" \
+  "set -a; if [ -f '$ENV_FILE' ]; then . '$ENV_FILE'; fi; set +a; exec claude"

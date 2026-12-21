@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# PhoneGUI: attach to (or create) the PhoneGUI opencode session on this machine.
+#
+# The `ollama-local` provider is merged into ~/.config/opencode/opencode.jsonc by
+# server/setup.sh (ADR-0002). The model is pinned at launch via -m so the user's
+# global opencode default is untouched; override with PHONEGUI_OPENCODE_MODEL.
+set -euo pipefail
+
+SESSION="${PHONEGUI_OPENCODE_SESSION:-phonegui-opencode}"
+MODEL="${PHONEGUI_OPENCODE_MODEL:-ollama-local/qwen4:35b-a3b}"
+
+exec tmux new -As "$SESSION" "exec opencode -m '$MODEL'"

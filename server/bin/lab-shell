@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# PhoneGUI: attach to (or create) a plain interactive shell session on this machine.
+set -euo pipefail
+
+SESSION="${PHONEGUI_SHELL_SESSION:-phonegui-shell}"
+
+exec tmux new -As "$SESSION"

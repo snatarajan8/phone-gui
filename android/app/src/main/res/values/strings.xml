@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PhoneGUI</string>
+    <string name="subtitle">Sessions run on the lab machine via Tailscale</string>
+
+    <string name="btn_claude">Claude Code</string>
+    <string name="btn_opencode">opencode</string>
+    <string name="btn_shell">Shell</string>
+    <string name="btn_settings">Settings — host / user</string>
+
+    <string name="settings_host">Host (MagicDNS name or Tailscale IP)</string>
+    <string name="settings_user">SSH user</string>
+
+    <string name="footer_target">target: %1$s@%2$s</string>
+    <string name="toast_launched">Launching %1$s on %2$s…</string>
+
+    <string name="termux_missing_title">Termux not installed</string>
+    <string name="termux_missing_body">PhoneGUI hands sessions to Termux, which provides the terminal and ssh client. Install the F-Droid build (its package id must be com.termux), then tap a button again.</string>
+    <string name="open_fdroid">Get Termux (F-Droid)</string>
+    <string name="open_github">Termux GitHub releases</string>
+
+    <string name="permission_denied">Termux run-command permission denied — enable it in the system app settings, then tap again.</string>
+</resources>
