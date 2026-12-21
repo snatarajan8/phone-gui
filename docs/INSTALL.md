@@ -36,6 +36,38 @@ The signing keystore `android/keystore/phonegui.keystore` is generated once and
 **gitignored — back it up** (copy it somewhere safe) or future APK updates will
 require an uninstall first (see [ADR-0004](adr/0004-build-toolchain.md)).
 
+### 1.3 Building on ARM64 (including Termux on the phone)
+
+Google's Linux Android SDK ships `aapt2` and `zipalign` as **x86_64-only** ELF
+binaries — there is no arm64 Linux build-tools package (verified against the SDK
+repo). Everything else in the pipeline (JDK, `sdkmanager`, `d8`, `apksigner`,
+`javac`, `keytool`) is Java and runs natively on aarch64; `build.sh` now detects
+the host arch, fetches the matching JDK, and prints guidance instead of a cryptic
+ELF-loader error when the two native tools can't execute.
+
+Your options, in order of sanity:
+
+1. **Build on any x86_64 Linux machine** (e.g. amd-halo). The APK is arch-neutral
+   (pure dex, no native libraries), so one build installs on every Android device.
+   This is why the quick start builds on the lab server.
+2. **Build in an amd64 container** on the ARM64 host (qemu emulation, transparent):
+   ```bash
+   # from the repo root, on the ARM64 machine:
+   podman run --rm -it --platform linux/amd64 -v "$PWD:/src" -w /src \
+     docker.io/library/ubuntu:24.04 \
+     bash -c 'apt-get update && apt-get install -y curl python3 && ./android/build.sh'
+   ```
+   (`docker run` works identically. The gitignored `.toolchain/` cache lives on the
+   mounted volume, so rebuilds after the first are fast.)
+3. **qemu-user with a full x86_64 sysroot** on bare metal — advanced, deliberately
+   not automated.
+
+On an **unrooted phone** (Termux on the S24) there is no way to run the x86_64 SDK
+tools natively — Android won't exec foreign-arch binaries without root-controlled
+binfmt/qemu. Use option 1 or 2 from a computer, then install the APK on the phone
+(Part 2). The phone never needs to *build* anything: it only needs `phone/setup-termux.sh`
+and the APK file.
+
 ---
 
 ## Part 2 — Phone (one time)

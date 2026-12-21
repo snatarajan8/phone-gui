@@ -24,13 +24,25 @@ PLATFORM="android-34"
 BUILD_TOOLS_VERSION="34.0.0"
 CMDLINE_TOOLS_BUILD="11076708"
 CMDLINE_TOOLS_URL="https://dl.google.com/android/repository/commandlinetools-linux-${CMDLINE_TOOLS_BUILD}_latest.zip"
-JDK_URL='https://api.adoptium.net/v3/binary/latest/17/ga/linux/x64/jdk/hotspot/normal/eclipse'
 
 VERSION_CODE="${PHONEGUI_VERSION_CODE:-1}"
 VERSION_NAME="${PHONEGUI_VERSION_NAME:-1.0.0}"
 
 log() { printf '\n==> %s\n' "$*"; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
+
+# Host architecture. Google's Linux Android SDK ships aapt2/zipalign as x86_64-only
+# ELF binaries — there is no arm64 Linux build-tools package (verified against the
+# SDK repo XML and readelf). The JDK and every Java-based tool (sdkmanager, d8,
+# apksigner, javac, keytool) is arch-neutral, so we fetch the JDK matching the host
+# and gate the two native tools on aarch64 below. See docs/INSTALL.md §1.3.
+HOST_ARCH="$(uname -m)"
+case "$HOST_ARCH" in
+  x86_64|amd64)  JDK_ARCH="x64" ;;
+  aarch64|arm64) JDK_ARCH="aarch64" ;;
+  *) die "unsupported host architecture '$HOST_ARCH' — build on x86_64 or in an amd64 container (docs/INSTALL.md §1.3)" ;;
+esac
+JDK_URL="https://api.adoptium.net/v3/binary/latest/17/ga/linux/${JDK_ARCH}/jdk/hotspot/normal/eclipse"
 
 command -v python3 >/dev/null 2>&1 || die "python3 is required (zip handling)"
 command -v curl >/dev/null 2>&1 || die "curl is required"
@@ -84,6 +96,31 @@ BT="$SDK/build-tools/$BUILD_TOOLS_VERSION"
 [ -f "$ANDROID_JAR" ] || die "missing $ANDROID_JAR — run without PHONEGUI_SKIP_TOOLCHAIN"
 chmod +x "$BT"/* 2>/dev/null || true   # sdkmanager extraction may drop exec bits too
 [ -x "$BT/aapt2" ] || die "missing build-tools $BUILD_TOOLS_VERSION"
+
+# On aarch64 the SDK's native tools (aapt2, zipalign) cannot execute — probe early
+# and hand the user the supported paths instead of a cryptic loader error.
+if [ "$JDK_ARCH" = "aarch64" ] && ! "$BT/aapt2" version >/dev/null 2>&1; then
+  cat >&2 <<'GUIDE'
+error: aapt2 and zipalign from the Android SDK are x86_64-only binaries — Google
+publishes no arm64 Linux build-tools — so they cannot execute natively on this
+aarch64 host. Supported ways to produce PhoneGUI.apk:
+
+  1. Build on any x86_64 Linux machine (e.g. your lab server). The APK itself is
+     arch-neutral (pure dex, no native libs) and installs on any Android device.
+
+  2. Build in an amd64 container on this host (qemu emulation, transparent):
+       podman run --rm -it --platform linux/amd64 -v "$PWD:/src" -w /src \
+         docker.io/library/ubuntu:24.04 \
+         bash -c 'apt-get update && apt-get install -y curl python3 && ./android/build.sh'
+     (docker run works identically; the gitignored .toolchain/ cache lives on the
+     mounted volume, so rebuilds after the first are fast)
+
+  3. qemu-user with a full x86_64 sysroot (advanced; deliberately not automated).
+
+See docs/INSTALL.md §1.3 "Building on ARM64" for the full explanation.
+GUIDE
+  exit 1
+fi
 
 # ------------------------------------------------------------- 3. resources
 log "aapt2 compile + link"
