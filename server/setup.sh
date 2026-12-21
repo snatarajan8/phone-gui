@@ -33,8 +33,8 @@ if [ -f "$ENV_DIR/agent.env" ] && ! cmp -s "$HERE/env/agent.env" "$ENV_DIR/agent
   cp "$ENV_DIR/agent.env" "$ENV_DIR/agent.env.bak-$(date +%Y%m%d-%H%M%S)"
   log "backed up existing agent.env"
 fi
-install -m 644 "$HERE/env/agent.env" "$ENV_DIR/agent.env"
-log "wrote $ENV_DIR/agent.env"
+install -m 600 "$HERE/env/agent.env" "$ENV_DIR/agent.env"
+log "wrote $ENV_DIR/agent.env (mode 600)"
 
 # 5. opencode ollama-local provider (merge, backup kept by the python script)
 if [ -f "$HOME/.config/opencode/opencode.jsonc" ] || command -v opencode >/dev/null 2>&1; then

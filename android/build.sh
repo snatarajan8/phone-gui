@@ -127,14 +127,16 @@ log "zipalign + apksigner"
 "$BT/zipalign" -f 4 "$BUILD/app-unaligned.apk" "$BUILD/app-aligned.apk"
 
 KS="$HERE/keystore/phonegui.keystore"
+KS_PASS="${PHONEGUI_KEYSTORE_PASS:-phonegui}"   # override for a stronger key password
 if [ ! -f "$KS" ]; then
   log "Generating signing keystore (gitignored — BACK IT UP, see ADR-0004)"
   mkdir -p "$HERE/keystore"
   keytool -genkeypair -keystore "$KS" -alias phonegui -keyalg RSA -keysize 2048 \
-    -validity 10950 -storepass phonegui -keypass phonegui \
+    -validity 10950 -storepass "$KS_PASS" -keypass "$KS_PASS" \
     -dname "CN=PhoneGUI, O=Home Lab" 2>/dev/null
+  chmod 600 "$KS"
 fi
-"$BT/apksigner" sign --ks "$KS" --ks-pass pass:phonegui --key-pass pass:phonegui \
+"$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
   --min-sdk-version 26 --out "$BUILD/PhoneGUI.apk" "$BUILD/app-aligned.apk"
 "$BT/apksigner" verify "$BUILD/PhoneGUI.apk"
 log "signature OK"

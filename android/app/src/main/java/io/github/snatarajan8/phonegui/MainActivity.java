@@ -19,6 +19,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.regex.Pattern;
+
 /**
  * PhoneGUI — one-tap lab session launcher (ADR-0001, ADR-0005, ADR-0006).
  *
@@ -49,6 +51,12 @@ public class MainActivity extends Activity {
     private static final String DEFAULT_USER = "manicmessiah";
 
     private static final int REQ_PERMISSION = 100;
+
+    // Settings input validation (docs/SECURITY.md F1): host/user are embedded into
+    // a `bash -c` command string that Termux executes, so restrict them to
+    // shell-safe characters. Host allows ':' for IPv6 tailnet addresses.
+    private static final Pattern SAFE_HOST = Pattern.compile("[A-Za-z0-9._:-]+");
+    private static final Pattern SAFE_USER = Pattern.compile("[A-Za-z0-9._-]+");
 
     private SharedPreferences prefs;
     private TextView footerView;
@@ -211,10 +219,14 @@ public class MainActivity extends Activity {
                 .setView(layout)
                 .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) {
-                        prefs.edit()
-                                .putString(KEY_HOST, hostField.getText().toString().trim())
-                                .putString(KEY_USER, userField.getText().toString().trim())
-                                .apply();
+                        String h = hostField.getText().toString().trim();
+                        String u = userField.getText().toString().trim();
+                        if (!SAFE_HOST.matcher(h).matches() || !SAFE_USER.matcher(u).matches()) {
+                            Toast.makeText(MainActivity.this, R.string.settings_invalid,
+                                    Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        prefs.edit().putString(KEY_HOST, h).putString(KEY_USER, u).apply();
                         updateFooter();
                     }
                 })

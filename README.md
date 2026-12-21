@@ -79,4 +79,5 @@ docs/             INSTALL, ARCHITECTURE, TROUBLESHOOTING + ADRs
 - [docs/INSTALL.md](docs/INSTALL.md) — step-by-step install (phone + lab)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — how a button tap becomes a model response
 - [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) — symptoms → causes → fixes
+- [docs/SECURITY.md](docs/SECURITY.md) — security review: findings, fixes, remaining gaps
 - [docs/adr/](docs/adr/) — six ADRs recording every design decision

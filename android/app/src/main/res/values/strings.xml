@@ -10,6 +10,7 @@
 
     <string name="settings_host">Host (MagicDNS name or Tailscale IP)</string>
     <string name="settings_user">SSH user</string>
+    <string name="settings_invalid">Host/user may only contain letters, numbers, dot, dash, underscore (host also colon for IPv6).</string>
 
     <string name="footer_target">target: %1$s@%2$s</string>
     <string name="toast_launched">Launching %1$s on %2$s…</string>
