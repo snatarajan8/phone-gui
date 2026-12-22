@@ -27,7 +27,7 @@ signing keystore on the lab machine. Everything below is graded against those th
 | F2 | `agent.env` installed world-readable (644). Currently holds only a dummy key, but the pattern would carry real secrets if the wiring ever changes | Low | **Fixed** — `install -m 600` in `server/setup.sh` |
 | F3 | Signing keystore password hardcoded in `build.sh`; keystore file could be world-readable | Low | **Fixed** — `PHONEGUI_KEYSTORE_PASS` env override (default unchanged so builds stay one-command); `chmod 600` on keystore creation |
 | F4 | No checksum pinning for the bootstrapped toolchain downloads (Temurin JDK 17, Android cmdline-tools) | Low | **Accepted** — fetched over HTTPS from vendor-controlled domains (`api.adoptium.net` → GitHub releases, `dl.google.com`). The Temurin "latest 17 ga" URL intentionally moves, so pinning a hash would break on every JDK update. Revisit if builds ever run on untrusted hosts or reproducibility is required |
-| F5 | Pushing to GitHub could expose homelab details (hostname `amd-halo`, tailnet IP `100.100.11.56`, username) if the repo is public | Medium | **Addressed at push** — repo visibility checked and set private if needed (see "After the push" below) |
+| F5 | Pushing to GitHub exposes homelab details (GitHub username, hostname `amd-halo`, tailnet IP `100.100.11.56`) | Medium | **Owner decision (2026-12-21): repo made public, as-is.** Exposure accepted: the tailnet IP is CGNAT-space (100.64.0.0/10), unroutable outside the owner's tailnet; hostname/username are low-sensitivity. No secrets are in the repo (gap #5 rule holds) |
 | F6 | Lab sshd runs distro defaults: password auth enabled (needed once for the phone's key bootstrap) and `X11Forwarding yes` | Medium | **Machine-level recommendation** — after phone key auth is confirmed working, set `PasswordAuthentication no` and `X11Forwarding no` in `/etc/ssh/sshd_config`. This repo deliberately does not modify system sshd config (needs root; owner's call) |
 | F7 | Phone SSH key (`id_ed25519_phonegui`) has no passphrase | Low | **Accepted** — deliberate one-tap-UX tradeoff. The key lives in Termux's app-private storage, protected by the Android sandbox and device lock. If the phone is shared or loss-risk matters: `ssh-keygen -p -f ~/.ssh/id_ed25519_phonegui` to add a passphrase |
 | F8 | Ollama exposure | — | **Verified good** — listening on `127.0.0.1:11434` only. If agents ever run on a *different* machine than Ollama, keep it tailnet-only (bind `OLLAMA_HOST` to the tailscale interface or firewall to `100.64.0.0/10`) — never `0.0.0.0` |
@@ -36,8 +36,8 @@ signing keystore on the lab machine. Everything below is graded against those th
 
 ## Remaining gaps — owner actions
 
-1. **Repo visibility (F5):** after the first push, confirm `snatarajan8/phone-gui` is
-   private. If it was created public, `gh repo edit snatarajan8/phone-gui --visibility private`.
+1. ~~**Repo visibility (F5)**~~ — resolved by owner decision: `snatarajan8/phone-gui`
+   is **public** (2026-12-21), exposure accepted as recorded in F5 above.
 2. **sshd hardening (F6):** once the phone connects by key, disable password auth and
    X11Forwarding on the lab machine.
 3. **Keystore backup:** `android/keystore/phonegui.keystore` is gitignored *by design*.
