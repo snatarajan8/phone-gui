@@ -106,6 +106,10 @@ you already have (or ask Claude to add it for you).
 
 Pick whichever is convenient:
 
+- **From GitHub Releases (public repo, no auth):** open
+  `https://github.com/snatarajan8/phone-gui/releases/latest/download/PhoneGUI.apk`
+  in the phone's browser (or `curl -L` in Termux). That URL always serves the newest
+  release asset — bookmark it once and future APK updates arrive the same way.
 - **From Termux (after key auth works):** the setup script writes a `phonegui-lab`
   ssh alias, so you can pull the APK straight to the phone:
   `scp phonegui-lab:/home/manicmessiah/Desktop/Shyam/Work/phone-gui/android/build/PhoneGUI.apk ~/downloads/`
